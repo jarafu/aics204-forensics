@@ -1,0 +1,13 @@
+case_id,edited_ground_truth,simulated_detector_score,notes
+T01,0,0.12,unedited reference
+T02,0,0.63,benign recompression false positive
+T03,0,0.22,unedited sample
+T04,0,0.44,benign processing
+T05,0,0.72,benign colour changes false positive
+T06,0,0.31,unedited sample
+T07,1,0.91,known altered region
+T08,1,0.82,controlled splice
+T09,1,0.17,subtle edit false negative
+T10,1,0.56,known manipulation
+T11,1,0.34,video edit false negative
+T12,1,0.74,known manipulation
