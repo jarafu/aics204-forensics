@@ -1,0 +1,51 @@
+AICS204-CASE01 — student terminal run (16 Dec 2026, WAT)
+
+$ curl http://127.0.0.1:8765/health
+{"service":"ICDFA AICS-204 Forensic Lab","mode":"isolated training","status":"ready","note":"No forensic evidence is served by this endpoint."}
+
+$ python3 labtools/image_triage.py --reference casefiles/image_reference.png --query casefiles/image_edited.png
+mean_absolute_pixel_difference_0_255 = 3.607
+reference_sha256 = 746d8a6050aa4d0a9d7c7e8261fccef18e54e91b4406057ec3bd137bb84f4189
+query_sha256     = e5bde3b4868d9d9d0a527b472fda45b8bddc6a159860ea7da73ade6dc9954b41
+
+$ python3 labtools/image_triage.py --reference casefiles/image_reference.png --query casefiles/image_clean_recompressed.jpg --output results/recompressed_control
+mean_absolute_pixel_difference_0_255 = 1.3119
+
+$ python3 labtools/image_triage.py --reference casefiles/image_reference.png --query casefiles/image_benign_adjustment.png --output results/contrast_control
+mean_absolute_pixel_difference_0_255 = 4.9614
+
+$ python3 labtools/audio_triage.py --reference casefiles/audio_reference.wav --query casefiles/audio_spliced.wav
+largest_difference_window = {start_seconds: 1.75, rms_reference_difference: 0.292973}
+windows: 1.50 s = 0.262043; 1.75 s = 0.292973; 2.00 s = 0.154208; all others 0.0
+
+$ python3 labtools/video_triage.py --reference casefiles/video_reference.mp4 --query casefiles/video_temporal_edit.mp4
+{"reference_frames": 36, "query_frames": 36, "different": 35}
+
+$ ffmpeg -v error -i casefiles/video_temporal_edit.mp4 -f framemd5 - | grep -v '^#' | awk -F', ' '{print NR-1, $6}' | sort -k2 | uniq -f1 -D
+14 770202a9330cd648761545135c0864a6
+15 770202a9330cd648761545135c0864a6
+
+$ python3 labtools/validation_metrics.py --threshold 0.50
+{"threshold":0.5,"sample_count":12,"true_positive":4,"false_positive":2,"true_negative":4,"false_negative":2,"precision":0.6667,"recall":0.6667,"false_positive_rate":0.3333,"accuracy":0.6667}
+
+$ python3 labtools/validation_metrics.py --threshold 0.75
+{"threshold":0.75,"sample_count":12,"true_positive":2,"false_positive":0,"true_negative":6,"false_negative":4,"precision":1.0,"recall":0.3333,"false_positive_rate":0.0,"accuracy":0.6667}
+
+$ python3 labtools/validation_metrics.py --threshold 0.30
+{"threshold":0.3,"sample_count":12,"true_positive":5,"false_positive":4,"true_negative":2,"false_negative":1,"precision":0.5556,"recall":0.8333,"false_positive_rate":0.6667,"accuracy":0.5833}
+
+$ python3 labtools/provenance_check.py
+Hash verification PASSED 9 records
+
+$ sha256sum casefiles/image_reference.png
+746d8a6050aa4d0a9d7c7e8261fccef18e54e91b4406057ec3bd137bb84f4189  casefiles/image_reference.png
+
+$ sha256sum /tmp/tamper/copy.png   # after one-pixel change
+8477196c0a346858895912d1e4fce6dcac0ff4869a25f63f8f07f65bf82fb417  /tmp/tamper/copy.png
+
+$ sha256sum casefiles/image_reference.png   # original unchanged
+746d8a6050aa4d0a9d7c7e8261fccef18e54e91b4406057ec3bd137bb84f4189  casefiles/image_reference.png
+
+$ python3 -m unittest discover -s tests -v
+Ran 5 tests in 7.634s
+OK
